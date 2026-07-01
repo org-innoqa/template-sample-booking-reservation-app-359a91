@@ -1,76 +1,65 @@
-import React, { useState, useEffect } from 'react';
-import { db } from './lib/db';
-import { Calendar, Clock, User, CheckCircle, Shield } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, Clock, User, CheckCircle, ChevronRight } from 'lucide-react';
 
-interface Booking {
-  id: number;
-  service_name: string;
-  customer_name: string;
-  booking_date: string;
-}
+const services = [
+  { id: 1, name: 'Deep Tissue Massage', duration: '60 min', price: '$90', desc: 'Relieve deep-seated tension.' },
+  { id: 2, name: 'Aromatherapy Spa', duration: '90 min', price: '$120', desc: 'Relax with essential oils.' },
+  { id: 3, name: 'Hot Stone Therapy', duration: '75 min', price: '$110', desc: 'Soothing heat for muscles.' },
+];
 
 export default function App() {
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [formData, setFormData] = useState({ name: '', service: 'Consultation', date: '' });
-
-  const fetchBookings = async () => {
-    const data = await db.select('bookings', '?order=booking_date.asc');
-    setBookings(data);
-  };
-
-  useEffect(() => { fetchBookings(); }, []);
-
-  const handleBook = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await db.insert('bookings', { 
-      customer_name: formData.name, 
-      service_name: formData.service, 
-      booking_date: formData.date 
-    });
-    setFormData({ name: '', service: 'Consultation', date: '' });
-    fetchBookings();
-    alert('Rezervasyonunuz başarıyla oluşturuldu!');
-  };
+  const [step, setStep] = useState(1);
+  const [booking, setBooking] = useState<any>({});
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
-      <header className="max-w-4xl mx-auto flex justify-between items-center mb-8">
-        <h1 className="text-2xl font-bold text-gray-800">Randevu Sistemi</h1>
-        <button onClick={() => setIsAdmin(!isAdmin)} className="flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600">
-          <Shield size={16} /> {isAdmin ? 'Kullanıcı Görünümü' : 'Admin Paneli'}
-        </button>
+    <div className="min-h-screen p-4 md:p-8 max-w-4xl mx-auto">
+      <header className="mb-12 text-center">
+        <h1 className="text-4xl font-light text-sage mb-2">Serene Wellness</h1>
+        <p className="text-sand">Find your inner balance</p>
       </header>
 
-      <main className="max-w-4xl mx-auto">
-        {isAdmin ? (
-          <div className="bg-white p-6 rounded-xl shadow-sm">
-            <h2 className="text-xl font-semibold mb-4">Yaklaşan Randevular</h2>
-            <div className="space-y-3">
-              {bookings.map(b => (
-                <div key={b.id} className="p-4 border rounded-lg flex justify-between">
+      <div className="bg-white p-8 rounded-3xl shadow-lg border border-gray-100">
+        {step === 1 && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-medium text-gray-700">Select a Service</h2>
+            <div className="grid gap-4">
+              {services.map(s => (
+                <button key={s.id} onClick={() => { setBooking({ service: s }); setStep(2); }} className="flex justify-between items-center p-6 border rounded-2xl hover:border-sage transition-all">
                   <div>
-                    <p className="font-medium">{b.customer_name} - {b.service_name}</p>
-                    <p className="text-sm text-gray-500">{new Date(b.booking_date).toLocaleString()}</p>
+                    <h3 className="font-bold text-lg">{s.name}</h3>
+                    <p className="text-sm text-gray-500">{s.desc}</p>
                   </div>
-                </div>
+                  <div className="text-right">
+                    <p className="font-semibold">{s.price}</p>
+                    <p className="text-xs text-gray-400">{s.duration}</p>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
-        ) : (
-          <form onSubmit={handleBook} className="bg-white p-8 rounded-xl shadow-sm space-y-4">
-            <h2 className="text-xl font-semibold">Randevu Oluştur</h2>
-            <input required type="text" placeholder="Adınız" className="w-full p-2 border rounded" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
-            <select className="w-full p-2 border rounded" value={formData.service} onChange={e => setFormData({...formData, service: e.target.value})}>
-              <option>Consultation</option>
-              <option>Technical Support</option>
-              <option>Maintenance</option>
-            </select>
-            <input required type="datetime-local" className="w-full p-2 border rounded" value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} />
-            <button className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Onayla</button>
-          </form>
         )}
-      </main>
+
+        {step === 2 && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-medium text-gray-700">Confirm Details</h2>
+            <div className="p-6 bg-gray-50 rounded-2xl">
+              <p><strong>Service:</strong> {booking.service.name}</p>
+              <p><strong>Total:</strong> {booking.service.price}</p>
+            </div>
+            <input type="text" placeholder="Your Name" className="w-full p-4 border rounded-xl" />
+            <button onClick={() => setStep(3)} className="w-full bg-sage text-white py-4 rounded-xl font-bold">Complete Booking</button>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="text-center py-12">
+            <CheckCircle className="w-16 h-16 text-sage mx-auto mb-4" />
+            <h2 className="text-2xl font-bold">Booking Confirmed!</h2>
+            <p className="text-gray-500">We look forward to seeing you.</p>
+            <button onClick={() => window.location.reload()} className="mt-8 text-sage underline">Back to Home</button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

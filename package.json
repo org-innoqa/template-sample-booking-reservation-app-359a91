@@ -1,5 +1,5 @@
 {
-  "name": "booking-app",
+  "name": "wellness-booking-app",
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",

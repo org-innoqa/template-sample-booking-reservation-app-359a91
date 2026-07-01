@@ -1,6 +1,14 @@
 /** @type {import('tailwindcss').Config} */
-export default {
+module.exports = {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
-  theme: { extend: {} },
+  theme: {
+    extend: {
+      colors: {
+        sage: '#8A9A8B',
+        sand: '#D2B48C',
+        softWhite: '#FDFBF7',
+      }
+    },
+  },
   plugins: [],
 }
